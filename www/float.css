@@ -1,0 +1,649 @@
+/* ============================================================
+   备忘录 · 快捷悬浮面板
+   ============================================================ */
+
+body.float-body {
+  display: block;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--panel);
+  font-size: 13px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.float-app {
+  position: relative;        /* 小角色装饰、小抄都相对它定位 */
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  overflow: hidden;
+}
+
+/* 顶部一层很淡的角色色晕，像水面上的一道光 —— 不用图片，纯 CSS */
+.float-app::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 156px;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(120% 100% at 12% -10%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 62%),
+    radial-gradient(90% 90% at 92% -18%, color-mix(in srgb, var(--accent-2) 16%, transparent), transparent 60%);
+  opacity: calc(.5 + var(--deco-opacity) * .5);
+}
+.fl-head, .fl-search-wrap, .fl-tabs, .fl-body, .fl-foot { position: relative; z-index: 1; }
+/* 顶栏要压住下面的列表，否则「更多」菜单会被 .fl-body 盖住 */
+.fl-head { z-index: 20; }
+
+/* ---------- 顶部栏 ---------- */
+.fl-head {
+  flex: none;
+  position: relative;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 12px;
+  border-bottom: 1px solid var(--border-2);
+}
+.fl-mark { display: grid; place-items: center; flex: none; }
+.fl-mark svg { border-radius: 5px; box-shadow: 0 1px 4px var(--accent-glow); }
+
+/* 角色图标代替默认图标 */
+.fl-avatar {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  border-radius: 6px;
+  object-fit: cover;
+  box-shadow: 0 1px 5px var(--accent-glow);
+}
+
+.fl-drag { flex: 1; height: 100%; }
+
+.fl-btn {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--text-3);
+  position: relative;
+  overflow: hidden;
+  transition: all .2s var(--ease);
+}
+.fl-btn:hover { background: var(--surface-2); color: var(--text); }
+.fl-btn:active { transform: scale(.9); }
+.fl-btn.is-on { color: var(--accent); background: var(--accent-soft); }
+
+/* 新建：面板里唯一的强调色按钮 */
+.fl-add {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 2px 8px var(--accent-glow);
+}
+.fl-add:hover {
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 4px 14px var(--accent-glow);
+  transform: translateY(-1px);
+}
+.fl-add:active { transform: scale(.94); }
+
+.fl-close { margin-right: 6px; }
+.fl-close:hover { background: var(--danger-soft); color: var(--danger); }
+/* 收起到悬浮球：它和关闭一样是窗口级操作，放在顶栏上一步可达 */
+.fl-collapse:hover { background: var(--accent-soft); color: var(--accent); }
+
+/* 顶部「更多」菜单 */
+.fl-menu {
+  position: absolute;
+  right: 8px;
+  top: 38px;
+  min-width: 168px;
+  padding: 5px;
+  border-radius: 11px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-l);
+  z-index: 40;
+  animation: menuIn .2s var(--ease-out) both;
+}
+.fl-menu[hidden] { display: none; }
+.fl-menu button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  text-align: left;
+  transition: background .16s var(--ease), color .16s var(--ease);
+}
+.fl-menu button:hover { background: var(--surface-2); color: var(--text); }
+.fl-menu-sep { height: 1px; margin: 4px 6px; background: var(--border-2); }
+.fl-menu-tick {
+  width: 10px;
+  flex: none;
+  font-size: 11px;
+  color: var(--accent);
+}
+.fl-menu button.is-on .fl-menu-tick::before { content: '✓'; }
+
+/* ---------- 搜索 ---------- */
+.fl-search-wrap {
+  flex: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 10px 12px 8px;
+}
+.fl-search-icon {
+  position: absolute;
+  left: 10px;
+  color: var(--text-3);
+  pointer-events: none;
+  transition: color .22s var(--ease), transform .26s var(--sp);
+}
+.fl-search-wrap:focus-within .fl-search-icon { color: var(--accent); transform: scale(1.12); }
+#flSearch {
+  width: 100%;
+  padding: 8px 30px 8px 30px;
+  font-size: 12.5px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  outline: none;
+  transition: all .24s var(--ease);
+}
+#flSearch::placeholder { color: var(--text-3); }
+#flSearch:focus {
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.fl-clear {
+  position: absolute;
+  right: 7px;
+  width: 19px; height: 19px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--text-3);
+  background: color-mix(in srgb, var(--text-3) 14%, transparent);
+  transition: all .2s var(--ease);
+}
+.fl-clear:hover { color: var(--danger); background: var(--danger-soft); transform: rotate(90deg); }
+
+/* ---------- 分段标签 ---------- */
+.fl-tabs {
+  flex: none;
+  position: relative;
+  display: flex;
+  gap: 4px;
+  margin: 0 12px 8px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.fl-tab {
+  flex: 1;
+  padding: 5px 0;
+  font-size: 12px;
+  border-radius: 8px;
+  color: var(--text-2);
+  opacity: .72;
+  position: relative;
+  z-index: 1;
+  transition: color .22s var(--ease), opacity .22s var(--ease);
+}
+.fl-tab:hover { opacity: 1; color: var(--text); }
+.fl-tab.is-active { color: var(--text); opacity: 1; font-weight: 560; }
+.fl-tab-ink {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  height: calc(100% - 6px);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  transition: transform .36s var(--ease-out), width .36s var(--ease-out);
+  z-index: 0;
+}
+
+/* ---------- 列表 ---------- */
+.fl-body { flex: 1; min-height: 0; position: relative; display: flex; }
+
+/* 角落不再放立绘；空状态时才出现一个坐姿小像 */
+.fl-empty-mascot {
+  width: auto;
+  height: 92px;
+  opacity: .92;
+  margin-bottom: 2px;
+}
+
+.fl-list {
+  flex: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0 8px 10px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.fl-list::-webkit-scrollbar, .fl-detail::-webkit-scrollbar, .fd-content::-webkit-scrollbar { width: 8px; }
+.fl-list::-webkit-scrollbar-thumb, .fl-detail::-webkit-scrollbar-thumb, .fd-content::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text-3) 32%, transparent);
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: 8px;
+}
+.fl-list::-webkit-scrollbar-thumb:hover, .fd-content::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--text-3) 58%, transparent);
+  background-clip: content-box;
+}
+
+.fl-item {
+  position: relative;
+  flex: none;            /* 列向 flex 容器中禁止收缩 */
+  padding: 8px 10px 8px 11px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  animation: riseIn .34s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 20ms);
+  transition: background .2s var(--ease), border-color .2s var(--ease),
+              transform .24s var(--ease);
+}
+/* 待办状态：极淡底色，克制不刺眼 */
+.fl-item.is-todo    { background: color-mix(in srgb, #2f9e6a 6%, transparent); }
+.fl-item.is-overdue { background: color-mix(in srgb, var(--danger) 8%, transparent); }
+.fl-item.is-done    { background: transparent; }
+
+.fl-item:hover { background: var(--surface); border-color: var(--border); transform: translateX(2px); }
+
+/* 悬停时左侧亮起一条状态色，和主窗口的卡片是同一套语言 */
+.fl-item::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  width: 3px;
+  height: 0;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  transform: translateY(-50%);
+  transition: height .26s var(--ease);
+}
+.fl-item:hover::before { height: 20px; }
+.fl-item.is-todo::before { background: linear-gradient(180deg, #2f9e6a, #4fd88a); }
+.fl-item.is-overdue::before { background: linear-gradient(180deg, var(--danger), #ff8a5c); }
+.fl-item.is-done::before { background: linear-gradient(180deg, var(--text-3), var(--border)); }
+.fl-item.is-done .fi-title { text-decoration: line-through; opacity: .5; }
+.fl-item.is-overdue .fi-due { color: var(--danger); background: var(--danger-soft); }
+
+.fi-row { display: flex; align-items: center; gap: 7px; }
+
+/* 待办勾选圈 */
+.fi-check {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.6px solid color-mix(in srgb, var(--text-3) 55%, transparent);
+  color: transparent;
+  transition: all .22s var(--sp);
+}
+.fi-check:hover { border-color: var(--accent); transform: scale(1.12); }
+.fi-check.is-on {
+  border-color: transparent;
+  background: linear-gradient(135deg, #35c46a, #4fd88a);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(53, 196, 106, .35);
+}
+
+.fi-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fi-copy {
+  flex: none;
+  width: 22px; height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--text-3);
+  opacity: 0;
+  transform: scale(.85);
+  transition: all .2s var(--ease);
+}
+.fl-item:hover .fi-copy { opacity: 1; transform: none; }
+.fi-copy:hover { color: var(--accent); background: var(--accent-soft); }
+.fi-copy.is-done { color: #35c46a; opacity: 1; }
+
+.fi-excerpt {
+  margin: 3px 0 5px 24px;
+  font-size: 11.8px;
+  line-height: 1.5;
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+.fi-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 24px;
+  font-size: 10.5px;
+  color: var(--text-3);
+  flex-wrap: wrap;
+}
+.fi-due { flex: none; padding: 1px 6px; border-radius: 5px; background: var(--surface-2); }
+.fi-due.is-today { color: #d9871a; background: rgba(240, 169, 44, .15); }
+.fi-due.is-soon { color: #2f9e6a; background: rgba(47, 158, 106, .14); }
+.fi-due.is-future { color: var(--accent); background: var(--accent-soft); }
+.fi-due.is-done { text-decoration: line-through; }
+.fi-due.is-plain { color: #2f9e6a; background: rgba(47, 158, 106, .14); }
+.fi-tags { display: flex; gap: 4px; overflow: hidden; }
+.fi-tag { color: var(--accent); opacity: .85; white-space: nowrap; }
+.fi-time { margin-left: auto; white-space: nowrap; }
+
+.fl-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-bottom: 40px;
+  font-size: 12.5px;
+  color: var(--text-3);
+  animation: riseIn .4s var(--ease-out) both;
+}
+.fl-empty-add {
+  margin-top: 6px;
+  padding: 7px 17px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 4px 12px var(--accent-glow);
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease);
+}
+.fl-empty-add:hover { transform: translateY(-1px); box-shadow: 0 7px 18px var(--accent-glow); }
+.fl-empty-add:active { transform: scale(.97); }
+
+/* ---------- 详情 ---------- */
+.fl-detail {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 14px 16px;
+  animation: fadeSwitch .32s var(--ease-out) both;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.fl-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px 5px 7px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--text-2);
+  transition: all .2s var(--ease);
+}
+
+.fd-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.fd-head .fl-back { margin-bottom: 0; flex: 1; }
+
+/* 只读标记：面板里不再有编辑，明确告诉用户「要看要看全文回主窗口」 */
+.fd-readonly {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  letter-spacing: .3px;
+  color: var(--text-3);
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+}
+
+/* 待办勾选：做成一眼能看懂的复选框，而不是小胶囊 */
+.fd-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  text-align: left;
+  transition: all .22s var(--ease);
+}
+.fd-check:hover { border-color: color-mix(in srgb, #2f9e6a 45%, var(--border)); color: var(--text); }
+.fd-check .fd-box {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  border: 1.6px solid color-mix(in srgb, var(--text-3) 60%, transparent);
+  color: transparent;
+  transition: all .24s var(--sp);
+}
+.fd-check:hover .fd-box { border-color: #2f9e6a; }
+.fd-check.is-on { color: #2f9e6a; background: color-mix(in srgb, #2f9e6a 10%, transparent); border-color: transparent; }
+.fd-check.is-on .fd-box {
+  border-color: transparent;
+  background: linear-gradient(135deg, #35c46a, #4fd88a);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(53, 196, 106, .35);
+}
+.fd-check.is-on .fd-check-label { text-decoration: line-through; opacity: .75; }
+
+/* 只读内容区 */
+.fl-back:hover { background: var(--surface-2); color: var(--accent); }
+.fl-back:hover svg { transform: translateX(-2px); }
+.fl-back svg { transition: transform .22s var(--ease); }
+
+.fd-title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 660;
+  letter-spacing: -.2px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+.fd-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+.fd-meta .m-tag { color: var(--accent); background: var(--accent-soft); padding: 1px 7px; border-radius: 6px; }
+.fd-meta .m-due { padding: 1px 7px; border-radius: 6px; background: var(--surface-2); }
+.fd-meta .m-due.is-overdue { color: var(--danger); background: var(--danger-soft); }
+.fd-meta .m-due.is-today { color: #d9871a; background: rgba(240, 169, 44, .15); }
+.fd-meta .m-due.is-soon { color: #2f9e6a; background: rgba(47, 158, 106, .14); }
+
+.fd-content { font-size: 13px; line-height: 1.75; }
+.fd-content h1 { font-size: 1.35em; }
+.fd-content h2 { font-size: 1.2em; }
+.fd-content pre { font-size: 12px; padding: 10px 12px; }
+
+.fd-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+.fl-act {
+  padding: 7px 13px;
+  border-radius: 9px;
+  font-size: 12px;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  position: relative;
+  overflow: hidden;
+  transition: all .22s var(--ease);
+}
+.fl-act:hover { color: var(--text); background: var(--surface); border-color: var(--border); transform: translateY(-1px); }
+.fl-act.primary {
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border-color: transparent;
+  box-shadow: 0 3px 10px var(--accent-glow);
+}
+.fl-act.primary:hover { box-shadow: 0 6px 16px var(--accent-glow); }
+
+/* ---------- 底部 ---------- */
+.fl-foot {
+  flex: none;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  border-top: 1px solid var(--border-2);
+  font-size: 11px;
+  color: var(--text-3);
+}
+.fl-foot-right { display: flex; align-items: center; gap: 7px; }
+.fl-foot-tip { font-size: 10.5px; color: var(--text-3); opacity: .85; }
+
+/* ---------- 小抄（快捷键 + Markdown 语法）---------- */
+.fl-help {
+  position: absolute;
+  right: 10px;
+  bottom: 38px;
+  width: 266px;
+  max-height: calc(100% - 92px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-l);
+  z-index: 30;
+  overflow: hidden;
+}
+.fl-help[hidden] { display: none; }
+.fl-help-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 8px 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  border-bottom: 1px solid var(--border-2);
+}
+.fl-help-close {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--text-3);
+  transition: all .2s var(--ease);
+}
+.fl-help-close:hover { background: var(--danger-soft); color: var(--danger); }
+.fl-help-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 11px 12px;
+}
+.fl-help-scroll::-webkit-scrollbar { width: 6px; }
+.fl-help-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text-3) 32%, transparent);
+  border-radius: 4px;
+}
+.fl-help-scroll h4 {
+  margin: 10px 0 3px;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: .4px;
+  color: var(--accent);
+}
+.fl-help-list { list-style: none; margin: 0; padding: 0; }
+.fl-help-list .hk,
+.fl-help-list .hm { gap: 8px; padding: 5px 0; }
+.fl-help-list .hk + .hk,
+.fl-help-list .hm + .hm { border-top: 1px solid var(--border-2); }
+.fl-help-list .hk-keys { min-width: 84px; gap: 2px; }
+.fl-help-list .hk-keys kbd { font-size: 9.5px; padding: 1px 4px; }
+.fl-help-list .hk-keys i { font-size: 9px; }
+.fl-help-list .hk-desc,
+.fl-help-list .hm-desc { font-size: 11.3px; color: var(--text-2); }
+.fl-help-list .hm-code { min-width: 84px; font-size: 10.8px; padding: 2px 6px; }
+
+/* ---------- 详情页右下角探头的小角色 ---------- */
+.fl-deco {
+  position: absolute;
+  right: -8px;
+  bottom: 30px;
+  width: 172px;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity .44s var(--ease), transform .44s var(--ease-out), visibility .44s;
+}
+.fl-deco img { display: block; width: 100%; }
+body.fl-detail-open .fl-deco { opacity: .15; visibility: visible; transform: none; }
+
+/* ---------- 轻提示 ---------- */
+.fl-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 44px;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-l);
+  animation: toastIn .34s var(--sp) both;
+  white-space: nowrap;
+  z-index: 20;
+}
+.fl-toast.out { animation: toastOut .24s var(--ease) forwards; }

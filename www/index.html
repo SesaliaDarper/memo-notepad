@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>备忘录</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ 桌面标题栏（仅桌面模式显示） ============ -->
+<header class="titlebar" id="titlebar">
+  <div class="tb-left">
+    <span class="tb-mark">
+      <svg viewBox="0 0 24 24" width="15" height="15">
+        <defs>
+          <linearGradient id="tbGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#5b6cff"/><stop offset="1" stop-color="#8b5cf6"/>
+          </linearGradient>
+        </defs>
+        <rect x="1" y="1" width="22" height="22" rx="6.5" fill="url(#tbGrad)"/>
+        <path d="M7 8.5h10M7 12h10M7 15.5h6" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      </svg>
+    </span>
+    <img class="tb-avatar skin-only" src="img/logo.webp" alt="">
+    <span class="tb-app">备忘录</span>
+    <span class="tb-sep">·</span>
+    <span class="tb-sub" id="noteCount">0 条笔记</span>
+  </div>
+
+  <div class="tb-drag" id="tbDrag"></div>
+
+  <div class="tb-winctl">
+    <button class="tb-btn tb-tofloat" id="winFloat" title="收进悬浮窗 (Ctrl+Shift+M)" aria-label="收进悬浮窗">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2.6" y="3.6" width="12.4" height="11.4" rx="2.6"/>
+        <path d="M5.8 7.6h5.4"/>
+        <circle cx="17.4" cy="17.4" r="3.6"/>
+      </svg>
+    </button>
+    <button class="tb-btn" id="winMin" title="最小化" aria-label="最小化">
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5 12h14"/></svg>
+    </button>
+    <button class="tb-btn" id="winMax" title="最大化" aria-label="最大化">
+      <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect id="maxRect" x="5.5" y="5.5" width="13" height="13" rx="2"/></svg>
+    </button>
+    <button class="tb-btn tb-close" id="winClose" title="关闭" aria-label="关闭">
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="app" id="app">
+
+  <!-- ============ 侧栏 ============ -->
+  <aside class="sidebar" id="sidebar">
+    <!-- 鲸鱼主题：角色在侧栏陪着你 -->
+    <div class="side-companion skin-only">
+      <span class="sc-avatar-wrap">
+        <img class="sc-avatar" src="img/avatar.webp" alt="">
+      </span>
+      <div class="sc-bubble" id="scBubble">今天想记点什么呢？</div>
+    </div>
+
+    <div class="side-head">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="text" placeholder="搜索标题、正文或标签…" autocomplete="off" spellcheck="false">
+        <button class="clear-btn" id="btnClearSearch" title="清除" hidden>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <button class="icon-btn accent" id="btnNew" title="新建笔记 (Ctrl+N)" aria-label="新建笔记">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+
+    <nav class="filter-bar" id="filterBar">
+      <button class="chip is-active" data-filter="all">全部</button>
+      <button class="chip" data-filter="todo">待办</button>
+      <button class="chip" data-filter="recent">最近</button>
+      <button class="chip chip-done" data-filter="done" title="已完成的备忘录都收在这里">
+        已完成<i class="chip-badge" id="doneBadge" hidden>0</i>
+      </button>
+    </nav>
+
+    <div class="tag-strip" id="tagStrip" hidden></div>
+
+    <ul class="note-list" id="noteList" role="list"></ul>
+
+    <div class="side-empty" id="sideEmpty" hidden>
+      <img class="empty-mascot skin-only" src="img/sit.webp" alt="">
+      <div class="dot-orbit plain-only"><i></i><i></i><i></i></div>
+      <p>这里还没有笔记</p>
+      <button class="ghost-btn" id="btnNewEmpty">写第一条 →</button>
+    </div>
+
+    <footer class="side-foot">
+      <button class="foot-btn" id="btnTheme" title="切换明暗 (Ctrl+J)">
+        <span class="theme-ico" id="themeIco"></span>
+        <span id="themeLabel">浅色</span>
+      </button>
+      <button class="foot-btn foot-icon" id="btnHelp" title="快捷键与 Markdown 语法 (F1)" aria-label="帮助">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 1 1 3.7 2.5c-.7.3-1.1.9-1.1 1.6v.3"/><path d="M12 17.2h.01"/></svg>
+        <span>帮助</span>
+      </button>
+      <button class="foot-btn" id="btnSettings" title="设置">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .32 1.77l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.6 1.6 0 0 0-1.77-.32 1.6 1.6 0 0 0-1 1.46V21a2 2 0 1 1-4 0v-.09A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.77.32l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.6 1.6 0 0 0 4.72 15a1.6 1.6 0 0 0-1.46-1H3a2 2 0 1 1 0-4h.09A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.32-1.77l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.6 1.6 0 0 0 9 4.72h.08A1.6 1.6 0 0 0 10 3.26V3a2 2 0 1 1 4 0v.09a1.6 1.6 0 0 0 1 1.46 1.6 1.6 0 0 0 1.77-.32l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.6 1.6 0 0 0 19.28 9v.08a1.6 1.6 0 0 0 1.46 1H21a2 2 0 1 1 0 4h-.09a1.6 1.6 0 0 0-1.46 1z"/></svg>
+        <span>设置</span>
+      </button>
+    </footer>
+  </aside>
+
+  <div class="scrim" id="scrim"></div>
+
+  <!-- ============ 主区域 ============ -->
+  <main class="main" id="main">
+    <div class="welcome" id="welcome">
+      <div class="welcome-art">
+        <!-- 鲸鱼主题：中心一枚小徽章 + 扩散的水波，不放立绘，不占版面 -->
+        <span class="welcome-halo skin-only" aria-hidden="true">
+          <i></i><i></i><i></i>
+          <img class="welcome-badge" src="img/smile.webp" alt="">
+        </span>
+        <!-- 简约主题：原来的卡片插画 -->
+        <svg class="welcome-plain plain-only" viewBox="0 0 200 160" width="200" height="160" fill="none">
+          <rect class="wa-card wa-c1" x="34" y="30" width="104" height="72" rx="10"/>
+          <rect class="wa-card wa-c2" x="58" y="52" width="108" height="76" rx="10"/>
+          <path class="wa-line" d="M76 78h68M76 92h52" stroke-linecap="round"/>
+          <circle class="wa-dot" cx="158" cy="36" r="6"/>
+          <circle class="wa-dot2" cx="42" cy="122" r="4"/>
+        </svg>
+      </div>
+      <h2 id="welcomeTitle">开始记录你的想法</h2>
+      <p id="welcomeSub">支持 Markdown、标签与待办，输入即自动保存</p>
+      <div class="welcome-actions">
+        <button class="primary-btn" id="btnNewBig">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          新建笔记
+        </button>
+        <button class="ghost-btn" id="btnImportBig">导入备份</button>
+      </div>
+      <div class="kbd-hints">
+        <span><kbd>Ctrl</kbd><kbd>N</kbd> 新建</span>
+        <span><kbd>Ctrl</kbd><kbd>F</kbd> 搜索</span>
+        <span><kbd>Ctrl</kbd><kbd>E</kbd> 预览</span>
+      </div>
+    </div>
+
+    <div class="editor" id="editor" hidden>
+      <div class="editor-head">
+        <button class="icon-btn only-mobile" id="btnDrawer" title="笔记列表">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        </button>
+
+        <div class="title-field">
+          <input id="titleInput" type="text" placeholder="无标题" autocomplete="off" spellcheck="false">
+          <div class="title-underline"></div>
+        </div>
+
+        <div class="head-actions">
+          <span class="save-state" id="saveState"><i></i><em>已保存</em></span>
+          <button class="icon-btn" id="btnPin" title="置顶 (Ctrl+P)">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-.8 5.2 3.3 3.3H6.5l3.3-3.3z"/><path d="M12 12.5V20"/></svg>
+          </button>
+          <button class="icon-btn" id="btnPreview" title="预览 (Ctrl+E)">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+          </button>
+          <button class="icon-btn" id="btnExport" title="导出为 Markdown">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4 20h16"/></svg>
+          </button>
+          <button class="icon-btn danger" id="btnDelete" title="删除 (Ctrl+Del)">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6.5 7l.8 12.2A1.8 1.8 0 0 0 9.1 21h5.8a1.8 1.8 0 0 0 1.8-1.8L17.5 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="editor-meta">
+        <div class="meta-line">
+          <span class="m-time" id="metaTime"></span>
+          <button class="m-chip m-todo" id="btnTodo" title="标记为待办"></button>
+          <button class="m-chip m-due" id="btnDue" title="设置截止时间"></button>
+          <button class="m-chip m-done" id="btnDone" hidden></button>
+        </div>
+        <div class="meta-tags" id="metaTags"></div>
+      </div>
+
+      <div class="editor-body">
+        <textarea id="bodyInput" placeholder="在这里写下你的想法…&#10;&#10;支持 Markdown 语法，按 Ctrl + E 可以预览。" spellcheck="false"></textarea>
+        <div class="preview markdown-body" id="preview" hidden></div>
+        <!-- 常驻在编辑区右下角的小角色：有字时更淡，空着时亮一点 -->
+        <img class="editor-mascot skin-only" src="img/lie.webp" alt="" aria-hidden="true">
+      </div>
+
+      <div class="editor-foot">
+        <div class="mode-badge is-edit" id="modeBadge" title="按 Ctrl + E 切换">
+          <svg class="mb-edit" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5 17.5 10.5"/></svg>
+          <svg class="mb-eye" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+          <span id="modeLabel">编辑中</span>
+        </div>
+        <div class="foot-stats">
+          <span id="statWords">0 字</span>
+          <span class="sep">·</span>
+          <span id="statLines">0 行</span>
+          <span class="sep">·</span>
+          <span id="statRead">约 0 秒读完</span>
+        </div>
+        <div class="foot-note" id="footNote">本地保存 · 自动同步</div>
+        <button class="foot-note foot-syntax" id="btnSyntax" title="查看 Markdown 语法 (F1)">语法</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ 设置页 ============ -->
+  <div class="settings" id="settings" hidden>
+    <div class="set-aurora"><i></i><i></i><i></i></div>
+    <button class="set-close" id="setClose" title="关闭 (Esc)" aria-label="关闭设置">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+
+    <div class="set-inner">
+      <header class="set-hero">
+        <img class="set-mascot skin-only" src="img/bust.webp" alt="">
+        <div class="set-hero-text">
+          <h2>设置</h2>
+          <p id="setSubtitle">把这里调成你喜欢的样子</p>
+        </div>
+      </header>
+
+      <div class="set-grid">
+
+        <!-- 外观 -->
+        <section class="set-card">
+          <h3>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H16a5 5 0 0 0 5-5c0-3.9-4-7-9-7z"/></svg>
+            外观
+          </h3>
+          <div class="set-row">
+            <div class="set-label"><strong>你的名字</strong><span>概览页的问候语会用到，留空则用系统用户名</span></div>
+            <input class="set-input" id="setUser" type="text" maxlength="16" placeholder="系统用户名" spellcheck="false" autocomplete="off">
+          </div>
+          <div class="set-row">
+            <div class="set-label"><strong>主题风格</strong><span>配色与角色元素</span></div>
+            <div class="seg" id="segSkin">
+              <button data-val="simple">简约</button>
+              <button data-val="whale">鲸鱼女仆</button>
+            </div>
+          </div>
+          <div class="set-row">
+            <div class="set-label"><strong>明暗模式</strong><span>也可以按 Ctrl + J 快速切换</span></div>
+            <div class="seg" id="segTheme">
+              <button data-val="light">浅色</button>
+              <button data-val="dark">深色</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 悬浮球 -->
+        <section class="set-card">
+          <h3>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"/><path d="M8.6 11.2h6.8M8.6 14.2h4.2" stroke-linecap="round"/></svg>
+            悬浮球
+          </h3>
+          <div class="set-row">
+            <div class="set-label"><strong>显示悬浮球</strong><span>常驻桌面，点开就是快捷面板</span></div>
+            <label class="sw"><input type="checkbox" id="swBall"><span class="sw-track"><span class="sw-knob"></span></span></label>
+          </div>
+          <div class="set-row">
+            <div class="set-label"><strong>全局快捷键</strong><span>在任何地方呼出 / 收起</span></div>
+            <span class="kbd-group"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>M</kbd></span>
+          </div>
+        </section>
+
+        <!-- 启动 -->
+        <section class="set-card">
+          <h3>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9"/><path d="M6.5 7a8 8 0 1 0 11 0"/></svg>
+            启动
+          </h3>
+          <div class="set-row">
+            <div class="set-label"><strong>开机自动启动</strong><span>登录 Windows 后自动运行</span></div>
+            <label class="sw"><input type="checkbox" id="swAutostart"><span class="sw-track"><span class="sw-knob"></span></span></label>
+          </div>
+          <div class="set-row">
+            <div class="set-label"><strong>启动时显示概览</strong><span>先看一眼今天要做的事</span></div>
+            <label class="sw"><input type="checkbox" id="swDash"><span class="sw-track"><span class="sw-knob"></span></span></label>
+          </div>
+        </section>
+
+        <!-- 数据 -->
+        <section class="set-card">
+          <h3>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6"/><path d="M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></svg>
+            数据
+          </h3>
+          <div class="set-row">
+            <div class="set-label"><strong>数据文件</strong><span id="setDataPath">读取中…</span></div>
+            <button class="set-btn" id="setReveal">打开文件夹</button>
+          </div>
+          <div class="set-row">
+            <div class="set-label"><strong>备份与导出</strong><span>JSON 能完整恢复，Markdown 方便分享</span></div>
+            <div class="set-btn-row">
+              <button class="set-btn" id="setImport">导入</button>
+              <button class="set-btn" id="setExportJson">导出 JSON</button>
+              <button class="set-btn" id="setExportMd">导出 Markdown</button>
+            </div>
+          </div>
+          <div class="set-row set-row-danger">
+            <div class="set-label"><strong>清空所有笔记</strong><span>不可恢复，建议先导出备份</span></div>
+            <button class="set-btn danger" id="setClear">清空</button>
+          </div>
+        </section>
+
+        <!-- 关于 -->
+        <section class="set-card set-card-wide">
+          <h3>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01"/></svg>
+            关于
+          </h3>
+          <div class="set-about">
+            <img class="set-about-logo" src="img/logo.webp" alt="">
+            <div>
+              <strong>备忘录 <em id="setVersion">v1.0</em></strong>
+              <p>单文件桌面记事本 · 数据只存在本机 · 不联网</p>
+            </div>
+          </div>
+          <div class="set-keys">
+            <span><kbd>Ctrl</kbd><kbd>N</kbd> 新建</span>
+            <span><kbd>Ctrl</kbd><kbd>F</kbd> 搜索</span>
+            <span><kbd>Ctrl</kbd><kbd>E</kbd> 预览</span>
+            <span><kbd>Ctrl</kbd><kbd>P</kbd> 置顶</span>
+            <span><kbd>Ctrl</kbd><kbd>D</kbd> 完成</span>
+            <span><kbd>Ctrl</kbd><kbd>J</kbd> 明暗</span>
+            <span><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>M</kbd> 悬浮球</span>
+          </div>
+          <div class="set-help-row">
+            <button class="set-btn" id="setHelp">常用快捷键与 Markdown 语法 →</button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 行内菜单 ============ -->
+  <div class="pop-menu small" id="itemMenu" hidden>
+    <button data-act="done">标记完成</button>
+    <button data-act="pin">置顶 / 取消置顶</button>
+    <button data-act="duplicate">创建副本</button>
+    <button data-act="copy">复制正文</button>
+    <div class="pop-sep"></div>
+    <button data-act="remove" class="pop-danger">删除</button>
+  </div>
+
+  <!-- ============ 截止时间面板 ============ -->
+  <div class="due-panel" id="duePanel" hidden>
+    <div class="dp-head">设置截止时间</div>
+    <div class="dp-quick">
+      <button data-quick="today">今天</button>
+      <button data-quick="tomorrow">明天</button>
+      <button data-quick="weekend">本周末</button>
+      <button data-quick="nextweek">下周一</button>
+    </div>
+    <div class="dp-fields">
+      <input type="date" id="dueDate">
+      <input type="time" id="dueTime" value="23:59">
+    </div>
+    <div class="dp-actions">
+      <button class="ghost-btn dp-btn" id="dueClear">清除</button>
+      <button class="primary-btn dp-btn" id="dueOk">确定</button>
+    </div>
+  </div>
+
+  <!-- ============ 启动概览（伪登录页） ============ -->
+  <div class="dashboard" id="dashboard" hidden>
+    <div class="dash-aurora"><i></i><i></i><i></i></div>
+    <button class="dash-skip" id="dashSkip">跳过 →</button>
+
+    <div class="dash-inner">
+      <header class="dash-hello">
+        <div class="dash-avatar">
+          <img class="dash-mascot skin-only" src="img/avatar.webp" alt="">
+          <svg class="dash-person plain-only" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8.4" r="3.9"/><path d="M4.4 20.6a7.6 7.6 0 0 1 15.2 0"/>
+          </svg>
+          <span class="dash-ring"></span>
+        </div>
+        <h2 id="dashGreeting">你好</h2>
+        <p id="dashDate"></p>
+      </header>
+
+      <div class="dash-cards">
+        <section class="dash-card" data-kind="today">
+          <header class="dc-head">
+            <span class="dc-ico">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2M12 19.4v2M2.6 12h2M19.4 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M18.6 5.4l-1.4 1.4M6.8 17.2l-1.4 1.4"/></svg>
+            </span>
+            <h3>今日待办</h3>
+            <span class="dc-count" id="dcTodayCount">0</span>
+          </header>
+          <ul class="dc-list" id="dcToday"></ul>
+        </section>
+
+        <section class="dash-card" data-kind="upcoming">
+          <header class="dc-head">
+            <span class="dc-ico">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M4 12h16M4 17.5h9"/></svg>
+            </span>
+            <h3>剩余待办</h3>
+            <span class="dc-count" id="dcTodoCount">0</span>
+          </header>
+          <ul class="dc-list" id="dcTodo"></ul>
+        </section>
+
+        <section class="dash-card" data-kind="overdue">
+          <header class="dc-head">
+            <span class="dc-ico">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9.5V13l2.4 1.6M5 3.5 2.6 6M19 3.5 21.4 6"/></svg>
+            </span>
+            <h3>已过期</h3>
+            <span class="dc-count" id="dcOverdueCount">0</span>
+          </header>
+          <ul class="dc-list" id="dcOverdue"></ul>
+        </section>
+      </div>
+
+      <button class="dash-enter" id="dashEnter">
+        <span>进入备忘录</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg>
+      </button>
+      <p class="dash-hint">按 <kbd>Enter</kbd> 或任意键进入</p>
+    </div>
+  </div>
+
+  <!-- ============ 确认框 ============ -->
+  <div class="modal-layer" id="modalLayer" hidden>
+    <div class="modal" id="modal">
+      <h3 id="modalTitle">确认</h3>
+      <p id="modalText">确定要执行此操作吗？</p>
+      <div class="modal-actions">
+        <button class="ghost-btn" id="modalCancel">取消</button>
+        <button class="danger-btn" id="modalOk">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 帮助：快捷键 + Markdown 语法 ============ -->
+  <div class="help-layer" id="helpLayer" hidden>
+    <div class="help-card" id="helpCard">
+      <header class="help-head">
+        <img class="help-avatar skin-only" src="img/smile.webp" alt="" aria-hidden="true">
+        <div class="help-tabs" id="helpTabs">
+          <button class="help-tab is-active" data-help="keys">常用快捷键</button>
+          <button class="help-tab" data-help="md">Markdown 语法</button>
+          <span class="help-ink" id="helpInk"></span>
+        </div>
+        <button class="icon-btn" id="helpClose" title="关闭 (Esc)" aria-label="关闭">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+      <div class="help-body" id="helpBody"></div>
+      <footer class="help-foot" id="helpFoot"></footer>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+  <input type="file" id="fileInput" accept=".json,application/json" hidden>
+</div>
+
+<!-- 无边框窗口的边缘拖拽热区 -->
+<div class="resize-layer" id="resizeLayer">
+  <i class="rz" data-edge="n"></i>
+  <i class="rz" data-edge="s"></i>
+  <i class="rz" data-edge="w"></i>
+  <i class="rz" data-edge="e"></i>
+  <i class="rz" data-edge="nw"></i>
+  <i class="rz" data-edge="ne"></i>
+  <i class="rz" data-edge="sw"></i>
+  <i class="rz" data-edge="se"></i>
+</div>
+
+<script src="shared.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

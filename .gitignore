@@ -1,0 +1,19 @@
+# 构建产物：跑 build.ps1 生成，不进仓库
+/dist/
+# 被占用时改名留下的旧版本
+*.previous.exe
+
+# 本地临时目录（宣传图素材、截图、测试数据）
+/.promo/
+/.shots/
+/.testdata*/
+/.tmpdata/
+/.edge/
+/.demo/
+
+# 万一有人把数据目录挪进项目里，也别提交
+notes.json
+float.json
+window.json
+/webview/
+debug.log

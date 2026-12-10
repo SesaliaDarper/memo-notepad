@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<title>备忘录 · 快捷面板</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="float.css">
+</head>
+<body class="float-body">
+<div class="float-app">
+
+  <header class="fl-head">
+    <img class="fl-avatar skin-only" src="img/logo.webp" alt="">
+    <span class="fl-mark plain-only">
+      <svg viewBox="0 0 24 24" width="14" height="14">
+        <defs>
+          <linearGradient id="flGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#5b6cff"/><stop offset="1" stop-color="#8b5cf6"/>
+          </linearGradient>
+        </defs>
+        <rect x="1" y="1" width="22" height="22" rx="6.5" fill="url(#flGrad)"/>
+        <path d="M7 8.5h10M7 12h10M7 15.5h6" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      </svg>
+    </span>
+    <span class="fl-drag" id="flDrag"></span>
+
+    <!-- 面板只留主动作：新建 / 更多 / 收起 / 隐藏；置顶这类设置项才进菜单 -->
+    <button class="fl-btn fl-add" id="flNew" title="新建备忘录 (Ctrl+N)" aria-label="新建备忘录">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>
+    </button>
+    <button class="fl-btn" id="flMore" title="更多" aria-label="更多">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg>
+    </button>
+    <button class="fl-btn fl-collapse" id="flCollapse" title="收起到悬浮球" aria-label="收起到悬浮球">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 20v-5h5"/><path d="M4 9l5-5M20 15l-5 5"/></svg>
+    </button>
+    <button class="fl-btn fl-close" id="flClose" title="隐藏面板" aria-label="隐藏面板">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+
+    <div class="fl-menu" id="flMenu" hidden>
+      <button data-act="main">在主窗口打开</button>
+      <button data-act="pin" id="flPinItem">
+        <span class="fl-menu-tick"></span>窗口置顶
+      </button>
+      <div class="fl-menu-sep"></div>
+      <button data-act="help">快捷键与语法</button>
+    </div>
+  </header>
+
+  <div class="fl-search-wrap">
+    <svg class="fl-search-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="flSearch" type="text" placeholder="搜索笔记…" autocomplete="off" spellcheck="false">
+    <button class="fl-clear" id="flClear" hidden>
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
+  <nav class="fl-tabs">
+    <button class="fl-tab is-active" data-tab="all">全部</button>
+    <button class="fl-tab" data-tab="todo">待办</button>
+    <button class="fl-tab" data-tab="recent">最近</button>
+    <button class="fl-tab" data-tab="done">已完成</button>
+    <span class="fl-tab-ink" id="flInk"></span>
+  </nav>
+
+  <main class="fl-body">
+    <ul class="fl-list" id="flList"></ul>
+
+    <div class="fl-detail" id="flDetail" hidden>
+      <div class="fd-head">
+        <button class="fl-back" id="flBack">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M11.5 6l-6 6 6 6"/></svg>
+          返回列表
+        </button>
+        <span class="fd-readonly">只读</span>
+      </div>
+
+      <h2 class="fd-title" id="fdTitle"></h2>
+
+      <button class="fd-check" id="fdCheck" hidden>
+        <span class="fd-box">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>
+        </span>
+        <span class="fd-check-label" id="fdCheckLabel">标记为完成</span>
+      </button>
+
+      <div class="fd-meta" id="fdMeta"></div>
+
+      <!-- 面板里只读：要看要改请回主窗口 -->
+      <div class="fd-content markdown-body" id="fdBody"></div>
+
+      <div class="fd-actions">
+        <button class="fl-act primary" id="fdCopyAll">复制标题 + 正文</button>
+        <button class="fl-act" id="fdCopyBody">仅复制正文</button>
+        <button class="fl-act" id="fdOpen">在主窗口打开</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="fl-foot">
+    <span id="flCount">0 条笔记</span>
+    <span class="fl-foot-tip" id="flFootTip"></span>
+  </footer>
+
+  <!-- 小抄：快捷键 + Markdown 语法（内容来自 shared.js，和主窗口共用一份） -->
+  <div class="fl-help" id="flHelp" hidden>
+    <div class="fl-help-head">
+      <span>小抄</span>
+      <button class="fl-help-close" id="flHelpClose" aria-label="关闭">×</button>
+    </div>
+    <div class="fl-help-scroll">
+      <h4>常用快捷键</h4>
+      <ul class="fl-help-list" id="flHelpKeys"></ul>
+      <h4>Markdown 语法</h4>
+      <ul class="fl-help-list" id="flHelpMd"></ul>
+    </div>
+  </div>
+
+  <!-- 详情页右下角探头的小角色（跟随主题显示） -->
+  <div class="fl-deco skin-only" id="flDeco" aria-hidden="true">
+    <img src="img/peek.webp" alt="">
+  </div>
+
+  <div class="fl-toast" id="flToast" hidden></div>
+</div>
+
+<!-- 无边框窗口的边缘拖拽热区 -->
+<div class="resize-layer" id="resizeLayer">
+  <i class="rz" data-edge="n"></i>
+  <i class="rz" data-edge="s"></i>
+  <i class="rz" data-edge="w"></i>
+  <i class="rz" data-edge="e"></i>
+  <i class="rz" data-edge="nw"></i>
+  <i class="rz" data-edge="ne"></i>
+  <i class="rz" data-edge="sw"></i>
+  <i class="rz" data-edge="se"></i>
+</div>
+
+<script src="shared.js"></script>
+<script src="float.js"></script>
+</body>
+</html>
