@@ -34,8 +34,17 @@ namespace Memo
         private Timer _anim;
 
         // 角色头像（嵌入资源，GDI+ 读不了 WebP 所以单独出 PNG）
-        private Image _head;
-        private bool _whale = true;     // true=角色主题，false=简约主题
+        private Image _headWhale;
+        private Image _headGemini;
+        private string _skin = "whale";     // "whale" | "gemini" | "simple"
+
+        public void SetSkin(string skin)
+        {
+            string next = (skin == "gemini" || skin == "simple" || skin == "whale") ? skin : "whale";
+            if (_skin == next) return;
+            _skin = next;
+            if (IsHandleCreated) Render();
+        }
 
         private bool _pressing;
         private bool _dragged;
@@ -116,12 +125,17 @@ namespace Memo
                     }
                 }
 
-                // 2) 球体渐变：角色主题走深海蓝，简约主题保留原来的靛紫
+                // 2) 球体渐变：按当前主题切换配色
                 Color c1, c2;
-                if (_whale)
+                if (_skin == "whale")
                 {
                     c1 = _hover ? Color.FromArgb(92, 128, 214) : Color.FromArgb(63, 111, 201);
                     c2 = _hover ? Color.FromArgb(132, 168, 240) : Color.FromArgb(94, 136, 220);
+                }
+                else if (_skin == "gemini")
+                {
+                    c1 = _hover ? Color.FromArgb(104, 168, 255) : Color.FromArgb(92, 116, 255);
+                    c2 = _hover ? Color.FromArgb(224, 126, 255) : Color.FromArgb(196, 108, 246);
                 }
                 else
                 {
@@ -151,45 +165,63 @@ namespace Memo
                 }
 
                 // 4) 内描边，边缘更利落
-                using (Pen pen = new Pen(Color.FromArgb(A(46), 255, 255, 255), Math.Max(1f, d * 0.022f)))
+                using (Pen pen = new Pen(Color.FromArgb(A(56), 255, 255, 255), Math.Max(1f, d * 0.024f)))
                 {
                     g.DrawEllipse(pen, p + 0.5f, p + 0.5f, d - 1f, d - 1f);
                 }
 
-                // 5) 角色头像
-                if (_head == null)
+                // 5) 球体中心内容：角色主题画头像，简约主题画极简笔记线条
+                Image avatar = null;
+                if (_skin == "whale")
                 {
-                    try
-                    {
-                        System.Reflection.Assembly asm = System.Reflection.Assembly.GetExecutingAssembly();
-                        using (System.IO.Stream s = asm.GetManifestResourceStream("ball.head.png"))
-                        {
-                            if (s != null) _head = Image.FromStream(s);
-                        }
-                    }
-                    catch { _head = null; }
+                    if (_headWhale == null) _headWhale = LoadEmbeddedImage("ball.head.png");
+                    avatar = _headWhale;
+                }
+                else if (_skin == "gemini")
+                {
+                    if (_headGemini == null) _headGemini = LoadEmbeddedImage("ball.gemini.png");
+                    avatar = _headGemini;
                 }
 
-                if (_head != null)
+                if (avatar != null)
                 {
-                    // 头像本身已经是圆形带透明，内缩一点让渐变环露出来
-                    float inset = Math.Max(1.5f, d * 0.045f);
-                    g.DrawImage(_head, new RectangleF(
+                    float inset = Math.Max(1.5f, d * 0.048f);
+                    g.DrawImage(avatar, new RectangleF(
                         p + inset, p + inset, d - inset * 2, d - inset * 2));
                 }
                 else
                 {
-                    // 回退：还是画个简单的鲸鱼剪影
+                    // 简约主题：三条利落的居中白线，呼应主窗口应用图标
                     float cx = p + d / 2f, cy = p + d / 2f;
-                    float bw = d * 0.50f, bh = d * 0.36f;
-                    using (SolidBrush wb = new SolidBrush(Color.FromArgb(A(246), 252, 254, 255)))
+                    float lw = d * 0.38f;
+                    float gap = d * 0.125f;
+                    float stroke = Math.Max(2f, d * 0.062f);
+                    using (Pen lp = new Pen(Color.FromArgb(A(245), 255, 255, 255), stroke))
                     {
-                        g.FillEllipse(wb, cx - bw * 0.58f, cy - bh / 2f, bw, bh);
+                        lp.StartCap = LineCap.Round;
+                        lp.EndCap = LineCap.Round;
+                        g.DrawLine(lp, cx - lw / 2f, cy - gap, cx + lw / 2f, cy - gap);
+                        g.DrawLine(lp, cx - lw / 2f, cy,       cx + lw / 2f, cy);
+                        g.DrawLine(lp, cx - lw / 2f, cy + gap, cx + lw * 0.12f, cy + gap);
                     }
                 }
             }
 
             ApplyLayered();
+        }
+
+        private static Image LoadEmbeddedImage(string resourceName)
+        {
+            try
+            {
+                System.Reflection.Assembly asm = System.Reflection.Assembly.GetExecutingAssembly();
+                using (System.IO.Stream s = asm.GetManifestResourceStream(resourceName))
+                {
+                    if (s != null) return Image.FromStream(s);
+                }
+            }
+            catch { }
+            return null;
         }
 
         /// <summary>把绘制用的 alpha 乘上整体透明度</summary>

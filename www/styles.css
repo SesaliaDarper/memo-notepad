@@ -6,42 +6,43 @@
    主题系统
    ------------------------------------------------------------
    两个正交维度：
-     data-skin  —— 配色风格（simple 简约 / whale 鲸鱼女仆）
+     data-skin  —— 配色风格（simple 简约 / whale 鲸鱼女仆 / gemini 星辉双子）
      data-theme —— 明暗模式（light / dark）
    规则顺序有讲究：同优先级下后者胜，所以
-     默认(浅) → 简约深色 → 鲸鱼浅色 → 鲸鱼深色
+     默认(浅) → 简约深色 → 鲸鱼浅色 → 鲸鱼深色 → Gemini浅色 → Gemini深色
    ============================================================ */
 
 /* ---------- 默认：简约 · 浅色 ---------- */
 :root {
-  --accent: #5b6cff;
-  --accent-2: #8b5cf6;
-  --accent-soft: rgba(91, 108, 255, .10);
-  --accent-glow: rgba(91, 108, 255, .28);
+  --accent: #4f63ff;
+  --accent-2: #7c5cff;
+  --accent-grad: linear-gradient(135deg, #4f63ff, #7c5cff);
+  --accent-soft: rgba(79, 99, 255, .10);
+  --accent-glow: rgba(79, 99, 255, .26);
   --danger: #ef4a5e;
   --danger-soft: rgba(239, 74, 94, .10);
 
-  --bg: #eef0f4;
-  --panel: #fbfbfd;
+  --bg: #eef0f6;
+  --panel: #fafbfe;
   --surface: #ffffff;
-  --surface-2: #f4f5f8;
-  --text: #14161c;
-  --text-2: #616878;
-  --text-3: #9ba1af;
-  --border: #e6e8ee;
-  --border-2: #eff1f5;
+  --surface-2: #f3f5fa;
+  --text: #141720;
+  --text-2: #596173;
+  --text-3: #8e96a8;
+  --border: #e3e7f0;
+  --border-2: #edf0f6;
 
   /* 角色主题专用 */
   --frill: #ffffff;
   --deep: #2a3560;
   --sea: #3f6fc9;
 
-  --radius-blob: 0px;          /* 简约风用直角，鲸鱼风用更柔和的圆角 */
-  --deco-opacity: 0;           /* 角色装饰的整体强度，简约风隐藏 */
+  --radius-blob: 0px;
+  --deco-opacity: 0;
 
-  --shadow-s: 0 1px 2px rgba(16, 20, 40, .05), 0 1px 3px rgba(16, 20, 40, .05);
-  --shadow-m: 0 4px 14px rgba(16, 20, 40, .07), 0 1px 3px rgba(16, 20, 40, .05);
-  --shadow-l: 0 18px 48px rgba(16, 20, 40, .14), 0 4px 12px rgba(16, 20, 40, .07);
+  --shadow-s: 0 1px 2px rgba(16, 22, 42, .05), 0 1px 3px rgba(16, 22, 42, .04);
+  --shadow-m: 0 4px 16px rgba(16, 22, 42, .07), 0 1px 3px rgba(16, 22, 42, .04);
+  --shadow-l: 0 18px 48px rgba(16, 22, 42, .13), 0 4px 12px rgba(16, 22, 42, .06);
 
   --r-s: 8px;
   --r-m: 12px;
@@ -51,92 +52,158 @@
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   --sp: cubic-bezier(.34, 1.56, .64, 1);
 
-  --sidebar-w: 304px;
+  --sidebar-w: 308px;
 }
 
 /* ---------- 简约 · 深色 ---------- */
 html[data-theme="dark"] {
-  --accent: #7c8cff;
-  --accent-2: #a78bfa;
-  --accent-soft: rgba(124, 140, 255, .14);
-  --accent-glow: rgba(124, 140, 255, .35);
-  --danger: #ff5f72;
-  --danger-soft: rgba(255, 95, 114, .13);
+  --accent: #7486ff;
+  --accent-2: #a085ff;
+  --accent-grad: linear-gradient(135deg, #6275ff, #9478ff);
+  --accent-soft: rgba(116, 134, 255, .15);
+  --accent-glow: rgba(116, 134, 255, .34);
+  --danger: #ff6275;
+  --danger-soft: rgba(255, 98, 117, .14);
 
-  --bg: #0c0e12;
-  --panel: #12151a;
-  --surface: #171a21;
-  --surface-2: #1d212a;
-  --text: #e9ebf2;
-  --text-2: #99a0b0;
-  --text-3: #636a7a;
-  --border: #242833;
-  --border-2: #1c2029;
+  --bg: #0c0e14;
+  --panel: #12151d;
+  --surface: #181c26;
+  --surface-2: #1f2431;
+  --text: #edf0f7;
+  --text-2: #9ba3b5;
+  --text-3: #687082;
+  --border: #262c3b;
+  --border-2: #1d222e;
 
   --frill: #e8edf8;
   --deep: #1a2340;
   --sea: #6f9ae8;
 
-  --shadow-s: 0 1px 2px rgba(0, 0, 0, .4);
-  --shadow-m: 0 6px 18px rgba(0, 0, 0, .45);
-  --shadow-l: 0 22px 56px rgba(0, 0, 0, .6);
+  --shadow-s: 0 1px 2px rgba(0, 0, 0, .42);
+  --shadow-m: 0 6px 20px rgba(0, 0, 0, .48);
+  --shadow-l: 0 22px 56px rgba(0, 0, 0, .64);
 }
 
 /* ---------- 鲸鱼女仆 · 浅色 ----------
    配色取自角色：深藏青的裙子、纯白的荷叶边围裙、
    发梢那一抹浅海蓝。文字用深海蓝保证对比度。 */
 html[data-skin="whale"] {
-  --accent: #3f6fc9;
-  --accent-2: #6f96dd;
-  --accent-soft: rgba(63, 111, 201, .11);
-  --accent-glow: rgba(63, 111, 201, .30);
+  --accent: #386bc9;
+  --accent-2: #6292e2;
+  --accent-grad: linear-gradient(135deg, #3567c4, #5c8ee0);
+  --accent-soft: rgba(56, 107, 201, .11);
+  --accent-glow: rgba(56, 107, 201, .28);
 
-  --bg: #e9f0fa;
+  --bg: #eaf1fb;
   --panel: #f7fbff;
   --surface: #ffffff;
-  --surface-2: #ecf3fc;
-  --text: #16223f;
-  --text-2: #52618a;
-  --text-3: #8d9ab8;
-  --border: #dbe7f6;
-  --border-2: #e9f1fa;
+  --surface-2: #edf4fd;
+  --text: #152240;
+  --text-2: #4f608a;
+  --text-3: #8898b8;
+  --border: #d7e4f6;
+  --border-2: #e7f0fb;
 
   --frill: #ffffff;
   --deep: #2a3560;
-  --sea: #3f6fc9;
+  --sea: #386bc9;
   --deco-opacity: 1;
 
-  --shadow-s: 0 1px 2px rgba(24, 42, 88, .06), 0 1px 3px rgba(24, 42, 88, .05);
-  --shadow-m: 0 4px 16px rgba(24, 42, 88, .09), 0 1px 3px rgba(24, 42, 88, .05);
+  --shadow-s: 0 1px 2px rgba(24, 42, 88, .06), 0 1px 3px rgba(24, 42, 88, .04);
+  --shadow-m: 0 5px 18px rgba(24, 42, 88, .09), 0 1px 3px rgba(24, 42, 88, .05);
   --shadow-l: 0 18px 50px rgba(24, 42, 88, .16), 0 4px 12px rgba(24, 42, 88, .07);
 }
 
 /* ---------- 鲸鱼女仆 · 深色 ----------
-   深海的感觉：背景压得更深，强调色提亮一档保证可读性。 */
+   深海微光：背景压得更沉稳，按钮渐变加深一档让白色文字更清晰。 */
 html[data-skin="whale"][data-theme="dark"] {
-  --accent: #6f9ae8;
-  --accent-2: #9db8f0;
-  --accent-soft: rgba(111, 154, 232, .16);
-  --accent-glow: rgba(111, 154, 232, .38);
+  --accent: #6c9cf0;
+  --accent-2: #8fb4f6;
+  --accent-grad: linear-gradient(135deg, #3f72d6, #6c9cf0);
+  --accent-soft: rgba(108, 156, 240, .16);
+  --accent-glow: rgba(108, 156, 240, .36);
 
-  --bg: #0a1120;
-  --panel: #0f1930;
-  --surface: #14203a;
-  --surface-2: #1a2744;
-  --text: #e9effc;
-  --text-2: #9dafd0;
-  --text-3: #6b7c9e;
-  --border: #1f2d4a;
-  --border-2: #182440;
+  --bg: #09101f;
+  --panel: #0e182e;
+  --surface: #14213d;
+  --surface-2: #1b2a4a;
+  --text: #ebf1fe;
+  --text-2: #9db0d4;
+  --text-3: #6c7ea3;
+  --border: #213152;
+  --border-2: #182542;
 
   --frill: #dbe6f8;
   --deep: #070d19;
-  --sea: #6f9ae8;
+  --sea: #6c9cf0;
   --deco-opacity: 1;
 
   --shadow-s: 0 1px 2px rgba(0, 0, 0, .5);
-  --shadow-m: 0 6px 20px rgba(0, 0, 0, .55);
-  --shadow-l: 0 22px 56px rgba(0, 0, 0, .7);
+  --shadow-m: 0 6px 22px rgba(0, 0, 0, .56);
+  --shadow-l: 0 22px 56px rgba(0, 0, 0, .72);
+}
+
+/* ---------- Gemini · 浅色 ----------
+   配色取自 Gemini 猫娘立绘：晴空蓝→长春花紫→星云粉紫的幻彩发色，
+   搭配异色双瞳的鎏金与玫瑰粉点缀。 */
+html[data-skin="gemini"] {
+  --accent: #6c63ff;
+  --accent-2: #c66cf2;
+  --accent-grad: linear-gradient(135deg, #52a8ff 0%, #7b6cff 52%, #d46ef5 100%);
+  --accent-soft: rgba(115, 102, 255, .11);
+  --accent-glow: rgba(123, 108, 255, .30);
+  --danger: #f05383;
+  --danger-soft: rgba(240, 83, 131, .11);
+
+  --bg: #f0eefb;
+  --panel: #faf8ff;
+  --surface: #ffffff;
+  --surface-2: #f2effd;
+  --text: #1b1736;
+  --text-2: #5b5382;
+  --text-3: #8f87b2;
+  --border: #e2dcf8;
+  --border-2: #ede8fc;
+
+  --gem-cyan: #4cb8ff;
+  --gem-rose: #f26ca7;
+  --gem-gold: #f0b43c;
+  --deco-opacity: 1;
+
+  --shadow-s: 0 1px 2px rgba(36, 24, 92, .05), 0 1px 3px rgba(36, 24, 92, .04);
+  --shadow-m: 0 5px 18px rgba(48, 32, 118, .09), 0 1px 3px rgba(48, 32, 118, .05);
+  --shadow-l: 0 18px 52px rgba(42, 26, 112, .16), 0 4px 12px rgba(42, 26, 112, .07);
+}
+
+/* ---------- Gemini · 深色 ----------
+   璀璨星夜：源自她深午夜蓝紫的星辰礼服，叠加霓虹幻彩四芒星辉。 */
+html[data-skin="gemini"][data-theme="dark"] {
+  --accent: #8f88ff;
+  --accent-2: #da82ff;
+  --accent-grad: linear-gradient(135deg, #4db4ff 0%, #8378ff 50%, #d872fa 100%);
+  --accent-soft: rgba(143, 136, 255, .17);
+  --accent-glow: rgba(143, 136, 255, .40);
+  --danger: #ff6699;
+  --danger-soft: rgba(255, 102, 153, .15);
+
+  --bg: #0a0817;
+  --panel: #110e24;
+  --surface: #181433;
+  --surface-2: #211c42;
+  --text: #f1eeff;
+  --text-2: #aba2cf;
+  --text-3: #746b9c;
+  --border: #2c2556;
+  --border-2: #201b40;
+
+  --gem-cyan: #5cc4ff;
+  --gem-rose: #ff7ab8;
+  --gem-gold: #ffc457;
+  --deco-opacity: 1;
+
+  --shadow-s: 0 1px 3px rgba(0, 0, 0, .52);
+  --shadow-m: 0 6px 22px rgba(4, 2, 18, .62);
+  --shadow-l: 0 22px 58px rgba(2, 1, 12, .78);
 }
 
 /* ---------- 基础 ---------- */
@@ -197,6 +264,7 @@ html.theme-anim, html.theme-anim * {
   display: none;
   align-items: center;
   background: var(--panel);
+  border-bottom: 1px solid var(--border-2);
   user-select: none;
   -webkit-user-select: none;
   position: relative;
@@ -292,7 +360,7 @@ body.maximized .tb-btn { border-radius: 0; }
 .icon-btn:active { transform: scale(.9); }
 .icon-btn.accent {
   color: #fff;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  background: var(--accent-grad);
   box-shadow: 0 3px 10px var(--accent-glow);
 }
 .icon-btn.accent:hover { box-shadow: 0 6px 18px var(--accent-glow); transform: translateY(-2px) rotate(90deg); }
@@ -434,7 +502,7 @@ body.maximized .tb-btn { border-radius: 0; }
   transition: all .22s var(--ease);
 }
 .tag-chip:hover { transform: translateY(-1px); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
-.tag-chip.is-active { color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; }
+.tag-chip.is-active { color: #fff; background: var(--accent-grad); border-color: transparent; }
 
 /* 笔记列表 */
 .note-list {
@@ -518,15 +586,18 @@ body.maximized .tb-btn { border-radius: 0; }
 }
 .note-item.is-active {
   background: var(--surface);
-  border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
-  box-shadow: var(--shadow-m);
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--border));
+  box-shadow: var(--shadow-m), inset 0 1px 0 color-mix(in srgb, #fff 50%, transparent);
+}
+html[data-theme="dark"] .note-item.is-active {
+  box-shadow: var(--shadow-m), inset 0 1px 0 color-mix(in srgb, var(--accent) 18%, transparent);
 }
 /* 左侧指示条 */
 .ni-bar {
   position: absolute; left: 0; top: 50%;
-  width: 3px; height: 22px;
-  border-radius: 0 3px 3px 0;
-  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  width: 3.5px; height: 22px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent-grad);
   transform: translateY(-50%) scaleY(0);
   transform-origin: center;
   transition: transform .32s var(--sp), height .32s var(--ease);
@@ -665,7 +736,7 @@ body.maximized .tb-btn { border-radius: 0; }
     radial-gradient(circle at 84% 4%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 52%),
     radial-gradient(circle at 6% 96%, color-mix(in srgb, var(--accent-2) 9%, transparent), transparent 46%);
 }
-html:not([data-skin="whale"]) .main::before { opacity: .5; }
+html[data-skin="simple"] .main::before { opacity: .42; }
 .main > * { position: relative; z-index: 1; }
 
 /* 欢迎页 */
@@ -730,7 +801,7 @@ kbd {
 }
 .primary-btn {
   color: #fff;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  background: var(--accent-grad);
   box-shadow: 0 4px 14px var(--accent-glow);
 }
 .primary-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 22px var(--accent-glow); }
@@ -783,7 +854,7 @@ kbd {
   position: absolute; left: 0; bottom: 2px;
   height: 2px; width: 100%;
   border-radius: 2px;
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  background: var(--accent-grad);
   transform: scaleX(0);
   transform-origin: left;
   opacity: .9;
@@ -880,7 +951,7 @@ kbd {
   font-size: 11.5px;
   animation: popIn .3s var(--sp) both;
 }
-.mtag-manual { color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+.mtag-manual { color: #fff; background: var(--accent-grad); }
 .mtag-manual .mtag-x {
   display: grid;
   place-items: center;
@@ -1173,11 +1244,11 @@ html[data-theme="dark"] body.has-content .editor-mascot {
 }
 
 /* ---------- 编辑 / 预览 必须一眼能分清 ----------
-   纯文本笔记在两个模式下内容几乎一样，所以靠底色、侧边条和字体三重区分 */
+   克制的柔光底色 + 左侧渐变条 + 等宽字体，既能一眼区分又不抢正文阅读 */
 body.edit-mode .editor-body {
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent 58%),
-    color-mix(in srgb, var(--accent) 2.5%, transparent);
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 4.5%, transparent), transparent 36%),
+    color-mix(in srgb, var(--surface) 45%, transparent);
 }
 body.edit-mode .editor-body::before {
   content: '';
@@ -1187,8 +1258,8 @@ body.edit-mode .editor-body::before {
   bottom: 14px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: linear-gradient(180deg, var(--accent), var(--accent-2));
-  opacity: .55;
+  background: var(--accent-grad);
+  opacity: .68;
   pointer-events: none;
 }
 body.edit-mode #bodyInput {
@@ -1288,6 +1359,16 @@ body.edit-mode #bodyInput {
 .markdown-body a { color: var(--accent); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); transition: all .2s; }
 .markdown-body a:hover { border-bottom-color: var(--accent); }
 .markdown-body strong { font-weight: 680; }
+.markdown-body mark {
+  background: color-mix(in srgb, #f5b841 32%, transparent);
+  color: inherit;
+  padding: .06em .32em;
+  border-radius: 4px;
+}
+html[data-theme="dark"] .markdown-body mark {
+  background: color-mix(in srgb, #f5b841 26%, transparent);
+  color: #ffe8b0;
+}
 .markdown-body code {
   font-family: "Cascadia Code", Consolas, "SF Mono", monospace;
   font-size: .88em;
@@ -1306,22 +1387,38 @@ body.edit-mode #bodyInput {
   overflow-x: auto;
   position: relative;
 }
+.markdown-body pre[data-lang]::before {
+  content: attr(data-lang);
+  position: absolute;
+  top: 7px;
+  right: 11px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  color: var(--text-3);
+  opacity: .75;
+  pointer-events: none;
+}
 .markdown-body pre code { background: none; border: none; padding: 0; color: var(--text); font-size: 12.8px; line-height: 1.7; }
 .markdown-body blockquote {
   margin: 1em 0;
-  padding: .3em 0 .3em 16px;
-  border-left: 3px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  padding: .45em 14px .45em 16px;
+  border-left: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
   color: var(--text-2);
-  background: linear-gradient(90deg, var(--accent-soft), transparent 70%);
+  background: linear-gradient(90deg, var(--accent-soft), transparent 78%);
   border-radius: 0 var(--r-s) var(--r-s) 0;
 }
 .markdown-body ul, .markdown-body ol { margin: .8em 0; padding-left: 1.5em; }
 .markdown-body li { margin: .3em 0; }
 .markdown-body li::marker { color: var(--accent); }
 .markdown-body hr { margin: 1.6em 0; border: none; border-top: 1px solid var(--border); }
-.markdown-body table { border-collapse: collapse; margin: 1em 0; width: 100%; font-size: .94em; }
-.markdown-body th, .markdown-body td { border: 1px solid var(--border); padding: 7px 11px; text-align: left; }
+.markdown-body table { border-collapse: separate; border-spacing: 0; margin: 1em 0; width: 100%; font-size: .94em; border: 1px solid var(--border); border-radius: var(--r-s); overflow: hidden; }
+.markdown-body th, .markdown-body td { border-bottom: 1px solid var(--border-2); border-right: 1px solid var(--border-2); padding: 8px 12px; text-align: left; }
+.markdown-body th:last-child, .markdown-body td:last-child { border-right: none; }
+.markdown-body tr:last-child td { border-bottom: none; }
 .markdown-body th { background: var(--surface-2); font-weight: 620; }
+.markdown-body tbody tr:hover { background: color-mix(in srgb, var(--accent) 4%, transparent); }
 .markdown-body .task { list-style: none; margin-left: -1.35em; }
 .markdown-body .task input { margin-right: 7px; accent-color: var(--accent); }
 .markdown-body .md-tag {
@@ -1652,16 +1749,12 @@ body.maximized .resize-layer { display: none; }   /* 最大化时不响应边缘
 .rz[data-edge="se"] { bottom: 0; right: 0;   width: 10px; height: 10px; cursor: nwse-resize; }
 
 /* ============================================================
-   角色主题（data-skin="whale"）
-   ------------------------------------------------------------
-   角色立绘是生图模型产出、抠掉白底后的透明 PNG/WebP。
-   摆放原则：只出现在「内容区」，不挤占任何功能性 UI 的位置；
-   正文区域不压任何角色图，保证可读性。
+   角色主题通用规则（whale / gemini 共用 skin-only 开关）
    ============================================================ */
 
-/* 两套主题各显示自己那套插画 */
-html:not([data-skin="whale"]) .skin-only { display: none !important; }
-html[data-skin="whale"] .plain-only { display: none !important; }
+/* 简约主题隐藏角色插画；角色主题隐藏简约矢量插画 */
+html[data-skin="simple"] .skin-only { display: none !important; }
+html:not([data-skin="simple"]) .plain-only { display: none !important; }
 
 @keyframes mascotFloat {
   0%, 100% { transform: translateY(0) rotate(0deg); }
@@ -1670,14 +1763,14 @@ html[data-skin="whale"] .plain-only { display: none !important; }
 
 /* ---------- 标题栏的小图标 ---------- */
 .tb-avatar {
-  width: 21px;
-  height: 21px;
+  width: 22px;
+  height: 22px;
   border-radius: 6px;
   flex: none;
   object-fit: cover;
-  box-shadow: 0 1px 5px var(--accent-glow);
+  box-shadow: 0 1px 6px var(--accent-glow);
 }
-html[data-skin="whale"] .tb-mark { display: none; }
+html:not([data-skin="simple"]) .tb-mark { display: none; }
 
 /* ---------- 侧栏的角色陪伴条 ---------- */
 .side-companion {
@@ -1867,7 +1960,158 @@ html[data-skin="whale"] .dash-card::after {
 
 /* 卡片本身在角色主题下再多一点柔和感 */
 html[data-skin="whale"] .dash-card {
-  border-color: color-mix(in srgb, var(--accent) 14%, var(--border));
+  border-color: color-mix(in srgb, var(--accent) 16%, var(--border));
+}
+html[data-skin="whale"] .sc-bubble {
+  background: color-mix(in srgb, var(--surface) 92%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--accent) 18%, var(--border));
+}
+
+/* ============================================================
+   Gemini 主题专属视觉细节（data-skin="gemini"）
+   ------------------------------------------------------------
+   星夜幻彩渐变 + 细腻四芒星辉 ✦ + 异色双瞳（鎏金/玫瑰粉）点缀
+   ============================================================ */
+
+/* 标题栏底部一条细幻彩星光带 */
+html[data-skin="gemini"] .titlebar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1.5px;
+  pointer-events: none;
+  opacity: .72;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    var(--gem-cyan) 18%,
+    var(--accent) 48%,
+    var(--accent-2) 76%,
+    var(--gem-rose) 92%,
+    transparent 100%);
+}
+
+/* 主区域三色星云光晕 */
+html[data-skin="gemini"] .main::before {
+  background:
+    radial-gradient(circle at 86% 6%, color-mix(in srgb, var(--gem-cyan) 14%, transparent), transparent 46%),
+    radial-gradient(circle at 64% 94%, color-mix(in srgb, var(--accent-2) 12%, transparent), transparent 48%),
+    radial-gradient(circle at 8% 82%, color-mix(in srgb, var(--gem-rose) 9%, transparent), transparent 44%);
+}
+
+/* 侧栏陪伴气泡：微透星雾质感 */
+html[data-skin="gemini"] .sc-bubble {
+  background: linear-gradient(135deg,
+    var(--surface) 0%,
+    color-mix(in srgb, var(--accent-soft) 55%, var(--surface)) 100%);
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--border));
+}
+html[data-skin="gemini"] .sc-avatar {
+  border-color: color-mix(in srgb, var(--accent-2) 48%, var(--gem-cyan));
+  box-shadow: 0 3px 12px var(--accent-glow);
+}
+
+/* 滚动条染上星辉紫蓝 */
+html[data-skin="gemini"] .note-list::-webkit-scrollbar-thumb,
+html[data-skin="gemini"] .preview::-webkit-scrollbar-thumb,
+html[data-skin="gemini"] #bodyInput::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--accent) 36%, transparent);
+  background-clip: content-box;
+}
+
+/* 选中笔记左侧指示条：星光渐变 + 柔光 */
+html[data-skin="gemini"] .note-item.is-active .ni-bar {
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+/* 欢迎页星光光环 */
+html[data-skin="gemini"] .welcome-halo {
+  background: radial-gradient(circle,
+    color-mix(in srgb, var(--accent-2) 28%, transparent) 0%,
+    color-mix(in srgb, var(--gem-cyan) 14%, transparent) 48%,
+    transparent 74%);
+}
+html[data-skin="gemini"] .welcome-halo i {
+  border-color: color-mix(in srgb, var(--accent-2) 34%, var(--gem-cyan));
+}
+
+/* 概览页与设置页卡片：顶部星光流光条 + 右上角精致四芒星 ✦ */
+html[data-skin="gemini"] .dash-card,
+html[data-skin="gemini"] .set-card {
+  position: relative;
+  border-color: color-mix(in srgb, var(--accent) 20%, var(--border));
+}
+html[data-skin="gemini"] .dash-card::after,
+html[data-skin="gemini"] .set-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 22px;
+  right: 22px;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  pointer-events: none;
+  opacity: .75;
+  background: linear-gradient(90deg, transparent, var(--gem-cyan), var(--accent), var(--accent-2), transparent);
+}
+html[data-skin="gemini"] .set-card::before {
+  content: '✦';
+  position: absolute;
+  top: 13px;
+  right: 16px;
+  font-size: 11px;
+  color: var(--accent-2);
+  opacity: .42;
+  pointer-events: none;
+}
+
+/* 概览页极光采用 Gemini 三色星云 */
+html[data-skin="gemini"] .dash-aurora i:nth-child(1) {
+  background: radial-gradient(circle, var(--gem-cyan) 0%, transparent 68%);
+}
+html[data-skin="gemini"] .dash-aurora i:nth-child(2) {
+  background: radial-gradient(circle, var(--accent-2) 0%, transparent 68%);
+}
+html[data-skin="gemini"] .dash-aurora i:nth-child(3) {
+  background: radial-gradient(circle, var(--gem-rose) 0%, transparent 68%);
+}
+html[data-skin="gemini"] .set-aurora i:nth-child(1) {
+  background: radial-gradient(circle, var(--gem-cyan) 0%, transparent 68%);
+}
+html[data-skin="gemini"] .set-aurora i:nth-child(2) {
+  background: radial-gradient(circle, var(--accent-2) 0%, transparent 68%);
+}
+
+/* 概览页卡片图标呼应她的异色双瞳（鎏金 + 星蓝紫 + 玫瑰粉） */
+html[data-skin="gemini"] .dash-card[data-kind="today"] .dc-ico {
+  background: linear-gradient(135deg, #f0a830, #ffd166);
+  box-shadow: 0 4px 12px rgba(240, 168, 48, .35);
+}
+html[data-skin="gemini"] .dash-card[data-kind="upcoming"] .dc-ico {
+  background: var(--accent-grad);
+  box-shadow: 0 4px 14px var(--accent-glow);
+}
+html[data-skin="gemini"] .dash-card[data-kind="overdue"] .dc-ico {
+  background: linear-gradient(135deg, #ec4899, #f472b6);
+  box-shadow: 0 4px 12px rgba(236, 72, 153, .34);
+}
+html[data-skin="gemini"] .set-mascot {
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+}
+html[data-skin="gemini"][data-theme="dark"] .set-mascot {
+  filter: drop-shadow(0 10px 28px rgba(130, 108, 255, .32));
+}
+
+/* ---------- 简约主题专属精细感（data-skin="simple"） ---------- */
+html[data-skin="simple"] .dash-card,
+html[data-skin="simple"] .set-card {
+  box-shadow: var(--shadow-m), inset 0 1px 0 color-mix(in srgb, #fff 60%, transparent);
+}
+html[data-skin="simple"][data-theme="dark"] .dash-card,
+html[data-skin="simple"][data-theme="dark"] .set-card {
+  box-shadow: var(--shadow-m), inset 0 1px 0 rgba(255, 255, 255, .04);
 }
 
 /* ============================================================
@@ -2044,7 +2288,7 @@ html[data-skin="whale"] .set-card::after {
   box-shadow: 0 1px 3px rgba(0, 0, 0, .28);
   transition: transform .32s var(--sp);
 }
-.sw input:checked + .sw-track { background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+.sw input:checked + .sw-track { background: var(--accent-grad); }
 .sw input:checked + .sw-track .sw-knob { transform: translateX(18px); }
 .sw input:focus-visible + .sw-track { box-shadow: 0 0 0 3px var(--accent-soft); }
 
@@ -2216,13 +2460,13 @@ html[data-theme="dark"]  .dash-aurora { opacity: .34; }
 .dash-hello { text-align: center; animation: riseIn .6s var(--ease-out) both; }
 .dash-avatar {
   position: relative;
-  width: 64px; height: 64px;
+  width: 66px; height: 66px;
   margin: 0 auto 14px;
   display: grid;
   place-items: center;
   border-radius: 50%;
   color: #fff;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  background: var(--accent-grad);
   box-shadow: 0 10px 30px var(--accent-glow);
   animation: avatarIn .7s var(--sp) both;
 }
@@ -2277,7 +2521,7 @@ html[data-theme="dark"]  .dash-aurora { opacity: .34; }
   color: #fff;
 }
 .dash-card[data-kind="today"]    .dc-ico { background: linear-gradient(135deg, #f0a92c, #f7c95a); box-shadow: 0 4px 12px rgba(240,169,44,.32); }
-.dash-card[data-kind="upcoming"] .dc-ico { background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 4px 12px var(--accent-glow); }
+.dash-card[data-kind="upcoming"] .dc-ico { background: var(--accent-grad); box-shadow: 0 4px 12px var(--accent-glow); }
 .dash-card[data-kind="overdue"]  .dc-ico { background: linear-gradient(135deg, var(--danger), #ff8a5c); box-shadow: 0 4px 12px rgba(239,74,94,.3); }
 
 .dc-head h3 { margin: 0; flex: 1; font-size: 13.5px; font-weight: 620; }
@@ -2343,12 +2587,12 @@ html[data-theme="dark"]  .dash-aurora { opacity: .34; }
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  padding: 12px 30px;
+  padding: 12px 32px;
   border-radius: 999px;
   font-size: 14px;
-  font-weight: 560;
+  font-weight: 580;
   color: #fff;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  background: var(--accent-grad);
   box-shadow: 0 8px 26px var(--accent-glow);
   overflow: hidden;
   animation: riseIn .6s var(--ease-out) .34s both;

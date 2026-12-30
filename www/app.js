@@ -142,13 +142,14 @@ const leaveTimers = new Map();
  */
 const drafts = new Set();
 
-/** 是不是一条完全空白的笔记（标题、正文、标签、截止时间都没有） */
+/** 是不是一条完全空白的笔记（标题、正文、标签、待办、截止时间都没有） */
 function isBlankNote(n) {
   return !!n
     && !String(n.title || '').trim()
     && !String(n.content || '').trim()
     && !(Array.isArray(n.tags) && n.tags.length)
     && n.due == null
+    && !n.todo
     && !n.pinned;
 }
 
@@ -328,7 +329,7 @@ function renderList(animateEntry = true) {
     const p = el.sideEmpty.querySelector('p');
     p.textContent = state.query ? '没有匹配的笔记'
       : state.tag ? `没有 #${state.tag} 标签的笔记`
-      : state.filter === 'todo' ? '还没有设置截止日期的待办'
+      : state.filter === 'todo' ? '还没有待办事项'
       : state.filter === 'recent' ? '最近一周没有更新'
       : state.filter === 'done' ? '还没有完成的备忘录'
       : (state.notes.length ? '剩下的都进「已完成」了 ✨' : '这里还没有笔记');
@@ -465,9 +466,6 @@ function patchItem(id) {
   li.classList.toggle('is-done', !!n.done);
   li.classList.toggle('is-overdue', overdue);
 
-  li.querySelector('.ni-title').textContent = n.title.trim() || '无标题';
-  li.querySelector('.ni-excerpt').textContent = plainText(n.content).slice(0, 120) || '暂无内容';
-  li.querySelector('.ni-time').textContent = fmtTime(n.updatedAt);
   const titleEl = li.querySelector('.ni-title');
   const titleText = n.title.trim() || '无标题';
   if (titleEl.textContent !== titleText) titleEl.textContent = titleText;
@@ -480,13 +478,13 @@ function patchItem(id) {
   const timeText = fmtTime(n.updatedAt);
   if (timeEl.textContent !== timeText) timeEl.textContent = timeText;
 
-  // 置顶小图标（局部刷新时也要跟着变，否则得整列重建才生效）
+  // 置顶小图标：插在标题之后、更多按钮之前，与 buildNoteItem 结构保持一致
   const top = li.querySelector('.ni-top');
   const pinEl = top.querySelector('.ni-pin');
   if (n.pinned && !pinEl) {
     const moreBtn = top.querySelector('.ni-more');
-    top.insertAdjacentHTML('afterbegin', ICON_PIN);
-    if (moreBtn) top.appendChild(moreBtn);
+    if (moreBtn) moreBtn.insertAdjacentHTML('beforebegin', ICON_PIN);
+    else top.insertAdjacentHTML('beforeend', ICON_PIN);
   } else if (!n.pinned && pinEl) {
     pinEl.remove();
   }
@@ -744,7 +742,7 @@ function setDue(ts) {
   const n = getNote(state.activeId);
   if (!n) return;
   n.due = ts;
-  if (ts == null) {
+  if (ts == null && !n.todo) {
     n.done = false;
     n.doneAt = null;
     pendingMove.delete(n.id);
@@ -894,23 +892,30 @@ function syncMascotTone() {
   document.body.classList.toggle('has-content', hasText);
 }
 
-/** 侧栏角色的一句话，跟着待办状态走 */
+/** 侧栏角色的一句话，跟着待办状态和当前主题走 */
 function updateCompanionBubble() {
   if (!el.scBubble) return;
 
+  const isGem = state.skin === 'gemini';
   let text;
   if (!state.notes.length) {
-    text = '还没有笔记，写一条试试？';
+    text = isGem ? '喵~ 还没有笔记，写一条星光灵感吧 ✦' : '还没有笔记，写一条试试？';
   } else {
     const b = dashBuckets();
     if (b.overdue.length) {
-      text = `有 ${b.overdue.length} 件事过期了，要不要看看？`;
+      text = isGem
+        ? `喵！有 ${b.overdue.length} 件事过期了，快来看看吧 ✦`
+        : `有 ${b.overdue.length} 件事过期了，要不要看看？`;
     } else if (b.today.length) {
-      text = `今天还有 ${b.today.length} 件待办哦`;
+      text = isGem
+        ? `今天还有 ${b.today.length} 件待办哦，一起加油喵 ✦`
+        : `今天还有 ${b.today.length} 件待办哦`;
     } else if (b.upcoming.length) {
-      text = `${b.upcoming.length} 件待办在路上，慢慢来`;
+      text = isGem
+        ? `${b.upcoming.length} 件待办在星河里排着队呢 ✦`
+        : `${b.upcoming.length} 件待办在路上，慢慢来`;
     } else {
-      text = '今天想记点什么呢？';
+      text = isGem ? '喵~ 今天想记录什么新灵感？ ✦' : '今天想记点什么呢？';
     }
   }
 
@@ -1210,7 +1215,32 @@ const SKINS = {
     welcomeSub: '深海配色 · 白荷叶边 · 一切都会好好收进笔记本',
     settingsSubtitle: '想怎么调整都可以，我都记着',
   },
+  gemini: {
+    name: 'Gemini',
+    welcomeTitle: '喵~ 今天想记录什么星光灵感？',
+    welcomeSub: '星夜幻彩 · 四芒星辉 · 陪你记下每一刻闪念 ✦',
+    settingsSubtitle: '星海里的每一处细节，都可以按你的心意调整 ✦',
+  },
 };
+
+function applySkinImages(skin) {
+  const assets = SKIN_ASSETS[skin] || SKIN_ASSETS.whale;
+  const swap = (sel, key) => {
+    const img = $(sel);
+    if (img && assets[key] && img.getAttribute('src') !== assets[key]) {
+      img.setAttribute('src', assets[key]);
+    }
+  };
+  swap('.tb-avatar', 'logo');
+  swap('.sc-avatar', 'avatar');
+  swap('.empty-mascot', 'sit');
+  swap('.welcome-badge', 'smile');
+  swap('.editor-mascot', 'lie');
+  swap('.set-mascot', 'bust');
+  swap('.set-about-logo', 'logo');
+  swap('.dash-mascot', 'avatar');
+  swap('.help-avatar', 'smile');
+}
 
 function applySkin(skin, animate = true) {
   if (!SKINS[skin]) skin = 'simple';
@@ -1218,10 +1248,13 @@ function applySkin(skin, animate = true) {
   document.documentElement.dataset.skin = skin;
   Store.set(K_SKIN, skin);
 
-  // 欢迎页的文案跟着角色走
+  // 欢迎页、设置页与角色素材跟着主题走
   const meta = SKINS[skin];
   if (el.welcomeTitle) el.welcomeTitle.textContent = meta.welcomeTitle;
   if (el.welcomeSub) el.welcomeSub.textContent = meta.welcomeSub;
+  if (el.setSubtitle) el.setSubtitle.textContent = meta.settingsSubtitle || '把这里调成你喜欢的样子';
+  applySkinImages(skin);
+  updateCompanionBubble();
 
   syncSkinMenu();
   Native.post({ type: 'skin', value: skin });
@@ -1529,6 +1562,9 @@ el.dashboard.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (el.dashboard.hidden) return;
   if (e.target === el.dueDate || e.target === el.dueTime) return;
+  // 忽略纯修饰键和功能键（避免 Alt+Tab / Ctrl+Shift+M 误关概览页）
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^(Shift|Control|Alt|Meta|CapsLock|Tab|F\d+|PrintScreen|NumLock|ScrollLock)$/.test(e.key)) return;
   e.preventDefault();
   hideDashboard();
 }, true);
@@ -1662,7 +1698,7 @@ function beginSort(li, startY) {
   const slot = document.createElement('li');
   slot.className = 'sort-slot';
   slot.style.top = items[sortState.from].offsetTop + 'px';
-  slot.style.height = items[0].offsetHeight + 'px';
+  slot.style.height = li.offsetHeight + 'px';
   el.noteList.appendChild(slot);
   sortState.slot = slot;
 
@@ -1769,7 +1805,7 @@ function moveSort(clientY) {
   if (s.slot) {
     const target = s.items[to] || s.li;
     s.slot.style.top = target.offsetTop + 'px';
-    s.slot.style.height = s.items[0].offsetHeight + 'px';
+    s.slot.style.height = s.li.offsetHeight + 'px';
     s.slot.classList.toggle('is-on', s.moved && to !== s.from);
   }
   if (s.badge) s.badge.textContent = (to + 1) + ' / ' + s.items.length;
@@ -1891,6 +1927,7 @@ el.itemMenu.addEventListener('click', async e => {
       title: n.title + ' 副本',
       content: n.content,
       tags: (n.tags || []).slice(),
+      todo: !!n.todo,
       due: n.due,
       pinned: false,
     });

@@ -37,8 +37,15 @@ function applyTheme(theme) {
 }
 
 function applySkin(skin) {
-  state.skin = (skin === 'whale') ? 'whale' : 'simple';
+  state.skin = (skin === 'whale' || skin === 'gemini') ? skin : 'simple';
   document.documentElement.dataset.skin = state.skin;
+  const assets = SKIN_ASSETS[state.skin] || SKIN_ASSETS.whale;
+  const av = $('.fl-avatar');
+  if (av) av.setAttribute('src', assets.logo);
+  const dk = $('#flDeco img');
+  if (dk) dk.setAttribute('src', assets.peek);
+  const em = $('.fl-empty-mascot');
+  if (em) em.setAttribute('src', assets.sit);
 }
 
 /* ------------------------------------------------------------
@@ -132,8 +139,9 @@ function render() {
       : state.tab === 'recent' ? '最近一周没有更新'
       : state.tab === 'done' ? '还没有完成的备忘录'
       : '点右上角的 ＋ 写一条';
+    const assets = SKIN_ASSETS[state.skin] || SKIN_ASSETS.whale;
     el.list.innerHTML = `<li class="fl-empty">
-      <img class="fl-empty-mascot skin-only" src="img/sit.webp" alt="">
+      <img class="fl-empty-mascot skin-only" src="${assets.sit}" alt="">
       <span>${msg}</span>
       <button class="fl-empty-add" id="flNewEmpty">新建备忘录</button>
     </li>`;

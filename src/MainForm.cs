@@ -39,6 +39,7 @@ namespace Memo
         private WebView2 _web;
         private Rectangle _dragRect = Rectangle.Empty;
         private bool _isDark;
+        private string _currentSkin = "whale";
         private bool _closing;
         private bool _webReady;
 
@@ -192,6 +193,21 @@ namespace Memo
                 Path.Combine(target, "img", "peek.webp"));
             ExtractResource("www.img.logo.webp",
                 Path.Combine(target, "img", "logo.webp"));
+            // Gemini 主题素材（一位置一图，不复用）
+            ExtractResource("www.img.gemini-bust.webp",
+                Path.Combine(target, "img", "gemini-bust.webp"));
+            ExtractResource("www.img.gemini-lie.webp",
+                Path.Combine(target, "img", "gemini-lie.webp"));
+            ExtractResource("www.img.gemini-sit.webp",
+                Path.Combine(target, "img", "gemini-sit.webp"));
+            ExtractResource("www.img.gemini-smile.webp",
+                Path.Combine(target, "img", "gemini-smile.webp"));
+            ExtractResource("www.img.gemini-avatar.webp",
+                Path.Combine(target, "img", "gemini-avatar.webp"));
+            ExtractResource("www.img.gemini-peek.webp",
+                Path.Combine(target, "img", "gemini-peek.webp"));
+            ExtractResource("www.img.gemini-logo.webp",
+                Path.Combine(target, "img", "gemini-logo.webp"));
             return target;
         }
 
@@ -453,8 +469,13 @@ namespace Memo
                         break;
 
                     case "skin":
-                        // 主题风格（配色 + 角色元素）变化：同步给悬浮面板
-                        if (_float != null && !_float.IsDisposed) _float.Post(raw);
+                        // 主题风格（配色 + 角色元素）变化：同步给悬浮面板和悬浮球
+                        {
+                            string sk = GetString(msg, "value");
+                            if (!string.IsNullOrEmpty(sk)) _currentSkin = sk;
+                            if (_float != null && !_float.IsDisposed) _float.Post(raw);
+                            if (_ball != null && !_ball.IsDisposed) _ball.SetSkin(_currentSkin);
+                        }
                         break;
 
                     case "state":
@@ -589,8 +610,14 @@ namespace Memo
                 _json.DeserializeObject(data);   // 校验
                 string tmp = _notesFile + ".tmp";
                 File.WriteAllText(tmp, data, new UTF8Encoding(false));
-                if (File.Exists(_notesFile)) File.Delete(_notesFile);
-                File.Move(tmp, _notesFile);
+                if (File.Exists(_notesFile))
+                {
+                    File.Replace(tmp, _notesFile, _notesFile + ".bak", true);
+                }
+                else
+                {
+                    File.Move(tmp, _notesFile);
+                }
                 Post("{\"type\":\"saved\",\"ok\":true}");
             }
             catch (Exception ex)
@@ -817,9 +844,14 @@ namespace Memo
             if (_ball == null || _ball.IsDisposed)
             {
                 _ball = new BallForm();
+                _ball.SetSkin(_currentSkin);
                 _ball.Clicked += delegate { ExpandPanel(); };
                 _ball.Moved += delegate(Point p) { SaveFloatState(p); };
                 _ball.Show();
+            }
+            else
+            {
+                _ball.SetSkin(_currentSkin);
             }
 
             _ballLocation = loc;
@@ -1124,11 +1156,13 @@ namespace Memo
             {
                 if (_trayMenu == null) return;
 
-                // 换掉渲染器，让配色跟上当前主题
-                if (_trayMenu.Renderer == null ||
-                    !(_trayMenu.Renderer is ToolStripProfessionalRenderer))
+                // 每次弹出都同步最新的明暗配色和文字颜色
+                _trayMenu.Renderer = new ToolStripProfessionalRenderer(new TrayColors(_isDark));
+                Color fg = _isDark ? Color.FromArgb(233, 235, 242) : Color.FromArgb(20, 22, 28);
+                _trayMenu.ForeColor = fg;
+                foreach (ToolStripItem item in _trayMenu.Items)
                 {
-                    _trayMenu.Renderer = new ToolStripProfessionalRenderer(new TrayColors(_isDark));
+                    item.ForeColor = fg;
                 }
 
                 int round = Native.DWMWCP_ROUND;

@@ -1,4 +1,4 @@
-<#
+﻿<#
     备忘录 · 构建脚本
     -----------------
     用 Windows 自带的 .NET Framework 编译器 (csc.exe) 编译原生宿主程序，
@@ -82,8 +82,17 @@ $cscArgs = @(
     "/resource:$wwwDir\img\avatar.webp,www.img.avatar.webp"
     "/resource:$wwwDir\img\peek.webp,www.img.peek.webp"
     "/resource:$wwwDir\img\logo.webp,www.img.logo.webp"
+    # Gemini 主题角色素材（一位置一图，不复用）
+    "/resource:$wwwDir\img\gemini-bust.webp,www.img.gemini-bust.webp"
+    "/resource:$wwwDir\img\gemini-lie.webp,www.img.gemini-lie.webp"
+    "/resource:$wwwDir\img\gemini-sit.webp,www.img.gemini-sit.webp"
+    "/resource:$wwwDir\img\gemini-smile.webp,www.img.gemini-smile.webp"
+    "/resource:$wwwDir\img\gemini-avatar.webp,www.img.gemini-avatar.webp"
+    "/resource:$wwwDir\img\gemini-peek.webp,www.img.gemini-peek.webp"
+    "/resource:$wwwDir\img\gemini-logo.webp,www.img.gemini-logo.webp"
     # 悬浮球用的圆形头像（GDI+ 读不了 WebP）
     "/resource:$assetDir\ball-head.png,ball.head.png"
+    "/resource:$assetDir\ball-gemini.png,ball.gemini.png"
 )
 
 if (-not $Multi) {
@@ -130,13 +139,21 @@ if ($Dev) {
 
 # ---------- 8. 产出中文名的启动程序 ----------
 $finalExe = Join-Path $dist '备忘录.exe'
-Copy-Item $exePath $finalExe -Force
-Remove-Item $exePath -Force
-
-# 顺手清掉上次「程序还开着、只能改名让位」留下的旧文件（还锁着就下次再说）
 $stale = Join-Path $dist '备忘录.previous.exe'
 if (Test-Path $stale) {
     try { Remove-Item $stale -Force -ErrorAction Stop } catch { }
+}
+try {
+    Copy-Item $exePath $finalExe -Force -ErrorAction Stop
+    Remove-Item $exePath -Force
+} catch {
+    # 程序正在运行导致 exe 被锁：先改名让位，再放上新版（下次重启生效）
+    if (Test-Path $finalExe) {
+        if (Test-Path $stale) { Remove-Item $stale -Force -ErrorAction SilentlyContinue }
+        Rename-Item $finalExe '备忘录.previous.exe' -Force
+    }
+    Move-Item $exePath $finalExe -Force
+    Write-Host "  提示    旧版正在运行，已改名让位；重启备忘录即可使用新版" -ForegroundColor Yellow
 }
 
 # ---------- 9. 汇总 ----------

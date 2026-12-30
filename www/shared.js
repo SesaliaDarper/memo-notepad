@@ -238,6 +238,36 @@ function plainText(src) {
     .trim();
 }
 
+/** 过滤不安全的链接协议（防止 javascript: 注入） */
+function safeUrl(url) {
+  const s = String(url || '').trim();
+  if (/^(https?:|mailto:|#|\/|\.)/i.test(s)) return s;
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) return s;
+  return '#';
+}
+
+/** 角色主题素材映射（主窗口与悬浮窗共用） */
+const SKIN_ASSETS = {
+  whale: {
+    logo: 'img/logo.webp',
+    avatar: 'img/avatar.webp',
+    bust: 'img/bust.webp',
+    sit: 'img/sit.webp',
+    smile: 'img/smile.webp',
+    lie: 'img/lie.webp',
+    peek: 'img/peek.webp',
+  },
+  gemini: {
+    logo: 'img/gemini-logo.webp',
+    avatar: 'img/gemini-avatar.webp',
+    bust: 'img/gemini-bust.webp',
+    sit: 'img/gemini-sit.webp',
+    smile: 'img/gemini-smile.webp',
+    lie: 'img/gemini-lie.webp',
+    peek: 'img/gemini-peek.webp',
+  },
+};
+
 /* ------------------------------------------------------------
    5. Markdown 渲染（轻量自实现）
    ------------------------------------------------------------ */
@@ -270,8 +300,8 @@ function renderMarkdown(src) {
     .replace(/(^|[^*\w])\*([^*\n]+?)\*(?!\*)/g, '$1<em>$2</em>')
     .replace(/~~([^\n]+?)~~/g, '<del>$1</del>')
     .replace(/==([^\n]+?)==/g, '<mark>$1</mark>')
-    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img src="$2" alt="$1" loading="lazy">')
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_m, alt, url) => `<img src="${safeUrl(url)}" alt="${alt}" loading="lazy">`)
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, txt, url) => `<a href="${safeUrl(url)}" target="_blank" rel="noopener">${txt}</a>`)
     .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
 
   // 5.5 逐行块级解析
@@ -318,9 +348,20 @@ function renderMarkdown(src) {
     // 分隔线
     if (/^(?:-{3,}|\*{3,}|_{3,})$/.test(s)) { flushPara(); closeList(); out.push('<hr>'); continue; }
 
-    // 引用
+    // 引用（连续的 > 行合并到同一个 blockquote）
     const q = s.match(/^&gt;\s?(.*)$/);
-    if (q) { flushPara(); closeList(); out.push(`<blockquote><p>${q[1] || '<br>'}</p></blockquote>`); continue; }
+    if (q) {
+      flushPara(); closeList();
+      const qLines = [q[1]];
+      while (i + 1 < lines.length) {
+        const nq = lines[i + 1].trim().match(/^&gt;\s?(.*)$/);
+        if (!nq) break;
+        qLines.push(nq[1]);
+        i++;
+      }
+      out.push(`<blockquote><p>${qLines.map(x => x || '<br>').join('<br>')}</p></blockquote>`);
+      continue;
+    }
 
     // 任务列表
     const tk = s.match(/^[-*+]\s+\[([ xX])\]\s+(.*)$/);

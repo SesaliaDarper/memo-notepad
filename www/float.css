@@ -86,12 +86,12 @@ body.float-body {
   height: 26px;
   border-radius: 8px;
   color: #fff;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  background: var(--accent-grad);
   box-shadow: 0 2px 8px var(--accent-glow);
 }
 .fl-add:hover {
   color: #fff;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  background: var(--accent-grad);
   box-shadow: 0 4px 14px var(--accent-glow);
   transform: translateY(-1px);
 }
@@ -282,7 +282,7 @@ body.float-body {
   width: 3px;
   height: 0;
   border-radius: 2px;
-  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  background: var(--accent-grad);
   transform: translateY(-50%);
   transition: height .26s var(--ease);
 }
@@ -388,7 +388,7 @@ body.float-body {
   border-radius: 999px;
   font-size: 12px;
   color: #fff;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  background: var(--accent-grad);
   box-shadow: 0 4px 12px var(--accent-glow);
   transition: transform .2s var(--ease), box-shadow .2s var(--ease);
 }
@@ -522,7 +522,7 @@ body.float-body {
 .fl-act:hover { color: var(--text); background: var(--surface); border-color: var(--border); transform: translateY(-1px); }
 .fl-act.primary {
   color: #fff;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  background: var(--accent-grad);
   border-color: transparent;
   box-shadow: 0 3px 10px var(--accent-glow);
 }
@@ -628,6 +628,22 @@ body.float-body {
 }
 .fl-deco img { display: block; width: 100%; }
 body.fl-detail-open .fl-deco { opacity: .15; visibility: visible; transform: none; }
+
+/* ---------- Gemini 悬浮面板星光点缀 ---------- */
+html[data-skin="gemini"] .float-app::before {
+  background:
+    radial-gradient(120% 100% at 10% -10%, color-mix(in srgb, var(--gem-cyan) 22%, transparent), transparent 60%),
+    radial-gradient(95% 95% at 92% -16%, color-mix(in srgb, var(--accent-2) 22%, transparent), transparent 60%);
+}
+html[data-skin="gemini"] .fl-head::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 1.5px;
+  pointer-events: none;
+  opacity: .72;
+  background: linear-gradient(90deg, transparent, var(--gem-cyan), var(--accent), var(--accent-2), transparent);
+}
 
 /* ---------- 轻提示 ---------- */
 .fl-toast {
